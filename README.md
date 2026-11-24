@@ -1,7 +1,11 @@
 # compteur-copilot
 
+> **Note:** this project was vibe coded.
+
 A Chrome and Edge extension that tracks your GitHub Copilot AI credit usage
 and alerts you when you reach your personal monthly threshold.
+
+![The compteur-copilot popup](docs/screenshot.webp)
 
 ## Install
 
