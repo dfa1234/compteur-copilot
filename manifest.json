@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "compteur-copilot",
+  "version": "1.1.0",
+  "description": "Track your GitHub Copilot AI credits and set a personal monthly alert.",
+  "icons": {"64": "icon.png"},
+  "permissions": [
+    "alarms",
+    "storage",
+    "notifications"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_icon": "icon.png",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://github.com/settings/copilot",
+        "https://github.com/settings/copilot/features"
+      ],
+      "js": [
+        "reader.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
+
