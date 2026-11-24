@@ -69,14 +69,61 @@ async function saveAndCheck(state) {
   await chrome.storage.local.set({monitor: state});
 }
 
+const SETTINGS_URL = 'https://github.com/settings/copilot/features';
+const GITHUB_ORIGINS = {origins: ['https://github.com/*']};
+const SIGNED_OUT = 'Reconnect to GitHub. The last reading was kept.';
+
+async function parseInOffscreen(html) {
+  if (!(await chrome.offscreen.hasDocument())) {
+    await chrome.offscreen.createDocument({
+      url: 'offscreen.html',
+      reasons: ['DOM_PARSER'],
+      justification: 'Read the Copilot usage counter from the GitHub settings page.'
+    });
+  }
+  try {
+    return await chrome.runtime.sendMessage({target: 'offscreen', type: 'parse', html});
+  } finally {
+    await chrome.offscreen.closeDocument().catch(() => {});
+  }
+}
+
+// Background mode: fetch the page from the service worker with the browser's GitHub session cookies.
+async function readDirect() {
+  let response;
+  try {
+    response = await fetch(SETTINGS_URL, {
+      cache: 'no-store', credentials: 'include', signal: AbortSignal.timeout(20000)
+    });
+  } catch {
+    return {error: 'GitHub could not be reached. The last reading was kept.'};
+  }
+  const path = new URL(response.url).pathname;
+  if (path === '/login' || path.startsWith('/session') || response.status === 401) {
+    return {error: SIGNED_OUT, signedOut: true};
+  }
+  if (!response.ok || path !== '/settings/copilot/features') {
+    return {error: 'Copilot settings unavailable (HTTP ' + response.status + '). The last reading was kept.'};
+  }
+  const html = await response.text();
+  // A signed-out page can be served without a redirect; its user-login meta tag is then empty.
+  if (/<meta name="user-login" content="">/.test(html)) return {error: SIGNED_OUT, signedOut: true};
+  return parseInOffscreen(html);
+}
+
+async function readFromTab(tabId) {
+  try {
+    return await chrome.tabs.sendMessage(tabId, {type: 'poll'});
+  } catch {
+    return {error: 'Copilot tab unavailable. Enable background mode in the popup, or open the GitHub Copilot settings page.'};
+  }
+}
+
 async function poll() {
   const state = await getState();
-  let result;
-  try {
-    result = await chrome.tabs.sendMessage(state.tabId, {type: 'poll'});
-  } catch {
-    result = {error: 'Copilot tab unavailable. Open or reload the GitHub Copilot settings page.'};
-  }
+  const background = await chrome.permissions.contains(GITHUB_ORIGINS);
+  const result = background ? await readDirect() : await readFromTab(state.tabId);
+  state.signedOut = Boolean(result?.signedOut);
   await commit(state, result || {error: 'GitHub usage is unavailable.'});
 }
 
@@ -84,18 +131,26 @@ async function ensureAlarm() {
   if (!(await chrome.alarms.get('poll'))) await chrome.alarms.create('poll', {periodInMinutes: 15});
 }
 
-chrome.runtime.onInstalled.addListener(() => { void ensureAlarm(); });
-chrome.runtime.onStartup.addListener(() => { void ensureAlarm(); });
+async function start() {
+  await ensureAlarm();
+  await run(poll);
+}
+
+chrome.runtime.onInstalled.addListener(() => { void start(); });
+chrome.runtime.onStartup.addListener(() => { void start(); });
+chrome.permissions.onAdded.addListener(() => { void start(); });
 chrome.alarms.onAlarm.addListener(alarm => {
   if (alarm.name === 'poll') void run(poll);
 });
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (message.target === 'offscreen') return;
   let operation;
   if (message.type === 'sample' && sender.tab?.id !== undefined) {
     operation = run(async () => {
       await ensureAlarm();
       const state = await getState();
       state.tabId = sender.tab.id;
+      state.signedOut = Boolean(message.error) && state.signedOut;
       await commit(state, message);
     });
   } else if (message.type === 'refresh') {

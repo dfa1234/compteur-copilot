@@ -16,7 +16,8 @@ function readCounter(page) {
   return {account: account.toLowerCase(), cycle, credits};
 }
 
-if (typeof chrome !== 'undefined' && chrome.runtime?.onMessage) {
+// Also loaded by offscreen.html for parsing only, so act as a content script on github.com alone.
+if (location.hostname === 'github.com' && typeof chrome !== 'undefined' && chrome.runtime?.onMessage) {
   chrome.runtime.sendMessage({type:'sample', ...readCounterSafe(document)}).catch(() => {});
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (message.type !== 'poll') return;

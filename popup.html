@@ -25,6 +25,8 @@
     button:hover { background: #dce7fd; }
     button.primary { background: #315da8; border-color: #315da8; color: #fff; }
     button.primary:hover { background: #254e94; }
+    a.button { display: inline-flex; align-items: center; min-height: 36px; padding: 0 15px; border-radius: 999px; background: #ba1a1a; color: #fff; font-weight: 600; text-decoration: none; }
+    [hidden] { display: none !important; }
     button:focus-visible, a:focus-visible { outline: 2px solid #315da8; outline-offset: 2px; }
     .warning { padding: 9px 12px; background: #ffebe8; color: #8d1710; border-radius: 10px; }
     table { width: 100%; border-collapse: collapse; }
@@ -43,7 +45,16 @@
     <p class="meta" id="cycle"></p>
     <p id="status" role="status"></p>
     <p class="warning" id="threshold" role="status"></p>
-    <div class="actions"><button id="refresh">Refresh</button></div>
+    <div class="actions">
+      <button id="refresh">Refresh</button>
+      <a id="reconnect" class="button" href="https://github.com/login?return_to=%2Fsettings%2Fcopilot%2Ffeatures" target="_blank" rel="noopener" hidden>Reconnect to GitHub</a>
+    </div>
+  </section>
+  <section class="card" id="background" hidden>
+    <h2>Background mode</h2>
+    <p>Read the counter every 15 minutes without keeping a GitHub tab open. The browser must stay running and signed in to GitHub.</p>
+    <p><small>Requires access to github.com. Only the Copilot settings page is read.</small></p>
+    <div class="actions"><button class="primary" id="enable">Enable background mode</button></div>
   </section>
   <form class="card" id="limits">
     <label for="monthly">Personal monthly threshold</label>
@@ -65,7 +76,7 @@
       <tbody id="history"></tbody>
     </table>
   </section>
-  <footer><small>Checks every 15 minutes while the GitHub settings tab is open and signed in.</small></footer>
+  <footer><small id="mode">Checks every 15 minutes.</small></footer>
   <script src="popup.js"></script>
 </body>
 </html>

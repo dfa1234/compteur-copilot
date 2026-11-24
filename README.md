@@ -12,8 +12,11 @@ and alerts you when you reach your personal monthly threshold.
 1. Download this repository as a ZIP and extract it.
 2. Open `chrome://extensions` or `edge://extensions`, enable **Developer mode**,
    and select **Load unpacked**. Choose the folder containing `manifest.json`.
-3. Open [GitHub Copilot settings](https://github.com/settings/copilot/features)
-   while signed in and keep the tab open. Pin the extension to see its badge.
+3. Pin the extension, open its popup and click **Enable background mode**, then
+   allow access to github.com. Readings then continue with no GitHub tab open.
+   Without background mode, open
+   [GitHub Copilot settings](https://github.com/settings/copilot/features)
+   while signed in and keep the tab open.
 4. Set your monthly threshold in **AI credits** and click **Test notification**.
    Enter 0 to disable the threshold.
 
@@ -22,7 +25,11 @@ and click **Reload** on the extension card to keep your history and threshold.
 
 ## Usage
 
-The extension reads GitHub's billing-cycle counter every 15 minutes. The
+The extension reads GitHub's billing-cycle counter every 15 minutes and when
+the browser starts. In background mode the request uses your existing GitHub
+session in the browser, so no token is stored. The browser must stay running
+and signed in to the right GitHub account. If GitHub asks you to sign in again,
+the popup shows **Reconnect to GitHub** and keeps the last reading. The
 dollar figure is gross usage at USD 0.01 per AI credit. Up to 120 days of
 readings are stored locally in your browser.
 

@@ -8,7 +8,18 @@ async function load() {
   return monitor || {};
 }
 
+const GITHUB_ORIGINS = {origins: ['https://github.com/*']};
+
+async function renderMode() {
+  const enabled = await chrome.permissions.contains(GITHUB_ORIGINS);
+  byId('background').hidden = enabled;
+  byId('mode').textContent = enabled
+    ? 'Background mode: checks every 15 minutes while the browser is running, even with no GitHub tab open.'
+    : 'Checks every 15 minutes while the GitHub settings tab is open and signed in.';
+}
+
 function render(state) {
+  byId('reconnect').hidden = !state.signedOut;
   const history = state.history || [];
   const last = history.at(-1);
   const status = [state.error];
@@ -50,6 +61,17 @@ async function command(message, success) {
 }
 
 byId('refresh').onclick = () => command({type: 'refresh'});
+byId('enable').onclick = async () => {
+  try {
+    // The background service worker starts a reading as soon as access is granted.
+    if (!(await chrome.permissions.request(GITHUB_ORIGINS))) {
+      byId('feedback').textContent = 'Access to github.com was not granted.';
+    }
+  } catch (error) {
+    byId('feedback').textContent = error.message;
+  }
+  await renderMode();
+};
 byId('test').onclick = () => command({type: 'test'},
   'The browser accepted the test. If no banner appeared, check Windows notification settings.');
 byId('limits').onsubmit = event => {
@@ -63,4 +85,5 @@ void load().then(state => {
   byId('monthly').value = state.limits?.monthly || 0;
   render(state);
 });
+void renderMode();
 
