@@ -9,7 +9,9 @@ and alerts you when you reach your personal monthly threshold.
 
 ## Install
 
-1. Download this repository as a ZIP and extract it.
+1. Download the latest ZIP from the
+   [releases page](https://github.com/dfa1234/compteur-copilot/releases) and extract it
+   (or clone this repository and use the `projects/extension` folder).
 2. Open `chrome://extensions` or `edge://extensions`, enable **Developer mode**,
    and select **Load unpacked**. Choose the folder containing `manifest.json`.
 3. Pin the extension, open its popup and click **Enable background mode**, then
@@ -37,5 +39,32 @@ A red **!** and a warning in the popup indicate that the monthly threshold
 has been reached. If the browser accepts a test notification but no banner
 appears, check your browser's entry under **Windows Settings → System →
 Notifications**, and check **Do not disturb**.
+
+## Development
+
+Requires Node as pinned in `.nvmrc` and npm.
+
+```powershell
+npm ci
+```
+
+| Command | Purpose |
+| --- | --- |
+| `npm start` | How to load the unpacked extension locally |
+| `npm run format:check` / `npm run format` | Prettier |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest |
+| `npm run coverage` | Vitest with a coverage report |
+| `npm run build` | Package `dist/compteur-copilot-<version>.zip` |
+| `npm run deploy:plan` | Verify the release without publishing |
+| `npm run deploy` | Publish a GitHub release `v<version>` (needs an authenticated `gh`) |
+
+## Architecture
+
+An Nx workspace. `projects/extension` holds the Manifest V3 extension: `background.js`
+(service worker: polling, storage, badge, notifications), `reader.js` (parses the GitHub
+page; also a content script), `offscreen.*` (DOM parsing for the service worker) and
+`popup.*`. `projects/scripts` packages and publishes it. There are no environment
+variables. Conventions and decisions are in [references/](references/project-decisions.md).
 
 [MIT License](LICENSE)

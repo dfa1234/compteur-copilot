@@ -1,0 +1,22 @@
+{
+  "name": "extension",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "targets": {
+    "serve": {
+      "command": "node projects/scripts/serve-help.mjs"
+    },
+    "build": {
+      "command": "node projects/scripts/package.mjs",
+      "inputs": ["default", "{workspaceRoot}/projects/scripts/package.mjs"],
+      "outputs": ["{workspaceRoot}/dist/compteur-copilot-*.zip"]
+    },
+    "test": {
+      "command": "vitest run --root projects/extension"
+    },
+    "coverage": {
+      "command": "vitest run --root projects/extension --coverage",
+      "outputs": ["{projectRoot}/coverage"]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "scripts",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "targets": {
+    "package": {"command": "node projects/scripts/package.mjs", "cache": false},
+    "deploy": {"command": "node projects/scripts/deploy.mjs", "cache": false},
+    "deploy-plan": {"command": "node projects/scripts/deploy.mjs --dry-run", "cache": false}
+  }
+}

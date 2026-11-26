@@ -1,0 +1,31 @@
+{
+  "name": "compteur-copilot",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "start": "nx run extension:serve",
+    "lint": "eslint .",
+    "format": "prettier --write \"projects/**/*.{mjs,js,html,json}\" .github eslint.config.mjs nx.json package.json",
+    "format:check": "prettier --check \"projects/**/*.{mjs,js,html,json}\" .github eslint.config.mjs nx.json package.json",
+    "test": "nx run-many -t test",
+    "coverage": "nx run-many -t coverage",
+    "build": "nx run-many -t build",
+    "package": "nx run scripts:package --output-style=static",
+    "deploy": "nx run scripts:deploy --output-style=static",
+    "deploy:plan": "nx run scripts:deploy-plan --output-style=static"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@vitest/coverage-v8": "5.0.0",
+    "eslint": "10.9.0",
+    "fflate": "0.8.2",
+    "globals": "17.14.0",
+    "jsdom": "31.0.0",
+    "nx": "24.0.7",
+    "prettier": "3.8.4",
+    "vitest": "5.0.0"
+  }
+}

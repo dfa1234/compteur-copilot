@@ -4,15 +4,8 @@
   "version": "1.2.0",
   "description": "Track your GitHub Copilot AI credits and set a personal monthly alert.",
   "icons": {"64": "icon.png"},
-  "permissions": [
-    "alarms",
-    "storage",
-    "notifications",
-    "offscreen"
-  ],
-  "optional_host_permissions": [
-    "https://github.com/*"
-  ],
+  "permissions": ["alarms", "storage", "notifications", "offscreen"],
+  "optional_host_permissions": ["https://github.com/*"],
   "background": {
     "service_worker": "background.js"
   },
@@ -26,9 +19,7 @@
         "https://github.com/settings/copilot",
         "https://github.com/settings/copilot/features"
       ],
-      "js": [
-        "reader.js"
-      ],
+      "js": ["reader.js"],
       "run_at": "document_idle"
     }
   ]

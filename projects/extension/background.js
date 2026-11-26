@@ -17,15 +17,16 @@ async function commit(state, result) {
   } else {
     const time = Date.now();
     state.account = result.account;
-    state.history = [...state.history, {time, cycle: result.cycle, credits: result.credits}]
-      .filter(sample => sample.time >= time - 120 * 86400000);
+    state.history = [...state.history, {time, cycle: result.cycle, credits: result.credits}].filter(
+      (sample) => sample.time >= time - 120 * 86400000,
+    );
     state.error = '';
   }
   await saveAndCheck(state);
 }
 
 async function showNotification(title, message) {
-  if (await chrome.notifications.getPermissionLevel() !== 'granted') {
+  if ((await chrome.notifications.getPermissionLevel()) !== 'granted') {
     throw new Error('Desktop notifications are blocked for this extension.');
   }
   const id = await chrome.notifications.create({
@@ -33,7 +34,7 @@ async function showNotification(title, message) {
     iconUrl: chrome.runtime.getURL('icon.png'),
     title,
     message,
-    requireInteraction: true
+    requireInteraction: true,
   });
   const active = await chrome.notifications.getAll();
   if (!active[id]) throw new Error('The browser did not keep the notification active.');
@@ -47,20 +48,29 @@ async function saveAndCheck(state) {
   await chrome.storage.local.set({monitor: state});
 
   let badge = '';
-  if (last) badge = last.credits >= 1000 ? Math.round(last.credits / 1000) + 'k' : String(last.credits);
+  if (last)
+    badge = last.credits >= 1000 ? Math.round(last.credits / 1000) + 'k' : String(last.credits);
   if (reached || state.error) badge = '!';
   await chrome.action.setBadgeText({text: badge});
-  await chrome.action.setBadgeBackgroundColor({color: reached || state.error ? '#ba1a1a' : '#315da8'});
-  await chrome.action.setTitle({title: reached ? 'Copilot monthly threshold reached' : 'compteur-copilot'});
+  await chrome.action.setBadgeBackgroundColor({
+    color: reached || state.error ? '#ba1a1a' : '#315da8',
+  });
+  await chrome.action.setTitle({
+    title: reached ? 'Copilot monthly threshold reached' : 'compteur-copilot',
+  });
 
   if (!reached || state.error) return;
   const alertKey = last.cycle + ':' + limit;
   if (state.sent.monthly === alertKey) return;
 
   try {
-    await showNotification('Copilot monthly threshold reached',
-      last.credits.toLocaleString('en-US') + ' AI credits used. Your threshold is ' +
-      limit.toLocaleString('en-US') + ' AI credits.');
+    await showNotification(
+      'Copilot monthly threshold reached',
+      last.credits.toLocaleString('en-US') +
+        ' AI credits used. Your threshold is ' +
+        limit.toLocaleString('en-US') +
+        ' AI credits.',
+    );
     state.sent = {monthly: alertKey};
     state.notificationError = '';
   } catch (error) {
@@ -78,7 +88,7 @@ async function parseInOffscreen(html) {
     await chrome.offscreen.createDocument({
       url: 'offscreen.html',
       reasons: ['DOM_PARSER'],
-      justification: 'Read the Copilot usage counter from the GitHub settings page.'
+      justification: 'Read the Copilot usage counter from the GitHub settings page.',
     });
   }
   try {
@@ -93,7 +103,9 @@ async function readDirect() {
   let response;
   try {
     response = await fetch(SETTINGS_URL, {
-      cache: 'no-store', credentials: 'include', signal: AbortSignal.timeout(20000)
+      cache: 'no-store',
+      credentials: 'include',
+      signal: AbortSignal.timeout(20000),
     });
   } catch {
     return {error: 'GitHub could not be reached. The last reading was kept.'};
@@ -103,7 +115,10 @@ async function readDirect() {
     return {error: SIGNED_OUT, signedOut: true};
   }
   if (!response.ok || path !== '/settings/copilot/features') {
-    return {error: 'Copilot settings unavailable (HTTP ' + response.status + '). The last reading was kept.'};
+    return {
+      error:
+        'Copilot settings unavailable (HTTP ' + response.status + '). The last reading was kept.',
+    };
   }
   const html = await response.text();
   // A signed-out page can be served without a redirect; its user-login meta tag is then empty.
@@ -115,7 +130,10 @@ async function readFromTab(tabId) {
   try {
     return await chrome.tabs.sendMessage(tabId, {type: 'poll'});
   } catch {
-    return {error: 'Copilot tab unavailable. Enable background mode in the popup, or open the GitHub Copilot settings page.'};
+    return {
+      error:
+        'Copilot tab unavailable. Enable background mode in the popup, or open the GitHub Copilot settings page.',
+    };
   }
 }
 
@@ -136,10 +154,16 @@ async function start() {
   await run(poll);
 }
 
-chrome.runtime.onInstalled.addListener(() => { void start(); });
-chrome.runtime.onStartup.addListener(() => { void start(); });
-chrome.permissions.onAdded.addListener(() => { void start(); });
-chrome.alarms.onAlarm.addListener(alarm => {
+chrome.runtime.onInstalled.addListener(() => {
+  void start();
+});
+chrome.runtime.onStartup.addListener(() => {
+  void start();
+});
+chrome.permissions.onAdded.addListener(() => {
+  void start();
+});
+chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === 'poll') void run(poll);
 });
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
@@ -158,7 +182,8 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   } else if (message.type === 'limit') {
     operation = run(async () => {
       const {monthly} = message;
-      if (!Number.isSafeInteger(monthly) || monthly < 0) throw new Error('Enter a whole number of AI credits.');
+      if (!Number.isSafeInteger(monthly) || monthly < 0)
+        throw new Error('Enter a whole number of AI credits.');
       const state = await getState();
       state.limits = {monthly};
       await saveAndCheck(state);
@@ -168,8 +193,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   } else {
     return;
   }
-  operation.then(() => respond({ok: true}), error => respond({error: error.message}));
+  operation.then(
+    () => respond({ok: true}),
+    (error) => respond({error: error.message}),
+  );
   return true;
 });
-
-
