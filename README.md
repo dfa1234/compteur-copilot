@@ -56,6 +56,7 @@ npm ci
 | `npm test` | Vitest |
 | `npm run coverage` | Vitest with a coverage report |
 | `npm run build` | Package `dist/compteur-copilot-<version>.zip` |
+| `npm run bump -- <patch\|minor\|major>` | Increment the version in `manifest.json` |
 | `npm run deploy:plan` | Verify the release without publishing |
 | `npm run deploy` | Publish a GitHub release `v<version>` (needs an authenticated `gh`) |
 

@@ -30,5 +30,6 @@ to this project, and records where it deliberately deviates.
 
 "Deploy" publishes a GitHub release `v<manifest version>` with the packaged zip
 (`dist/compteur-copilot-<version>.zip`). To release again, bump `version` in
-`projects/extension/manifest.json`. Publishing to the Chrome Web Store or the Edge Add-ons store
-is a manual step and is not automated.
+`projects/extension/manifest.json` (`npm run bump -- <patch|minor|major>`). Releasing to the
+Chrome Web Store follows [chrome-web-store-release.md](chrome-web-store-release.md); only the
+dashboard upload and submission are manual. The Edge Add-ons store is not used yet.

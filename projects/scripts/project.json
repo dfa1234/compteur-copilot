@@ -3,7 +3,13 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "targets": {
     "package": {"command": "node projects/scripts/package.mjs", "cache": false},
+    "bump": {"command": "node projects/scripts/bump.mjs", "cache": false},
     "deploy": {"command": "node projects/scripts/deploy.mjs", "cache": false},
-    "deploy-plan": {"command": "node projects/scripts/deploy.mjs --dry-run", "cache": false}
+    "deploy-plan": {"command": "node projects/scripts/deploy.mjs --dry-run", "cache": false},
+    "test": {"command": "vitest run --root projects/scripts"},
+    "coverage": {
+      "command": "vitest run --root projects/scripts --coverage",
+      "outputs": ["{projectRoot}/coverage"]
+    }
   }
 }

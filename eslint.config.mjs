@@ -3,7 +3,7 @@ import {defineConfig, globalIgnores} from 'eslint/config';
 import globals from 'globals';
 
 export default defineConfig(
-  globalIgnores(['.nx/**', 'dist/**', 'coverage/**']),
+  globalIgnores(['.nx/**', 'dist/**', '**/coverage/**']),
   {
     // Browser extension code: service worker, popup, content script and offscreen document.
     files: ['projects/extension/*.js'],
