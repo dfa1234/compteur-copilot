@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "compteur-copilot",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Track your GitHub Copilot AI credits and set a personal monthly alert.",
   "icons": {"64": "icon.png"},
   "permissions": ["alarms", "storage", "notifications", "offscreen", "scripting"],
