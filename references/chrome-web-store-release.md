@@ -20,24 +20,31 @@ The privacy policy URL only works while the repository is public.
 
 ## Release steps
 
-1. Start from an up-to-date `main` with a clean working tree.
-2. `npm run bump -- <patch|minor|major>`: increments `version` in
-   `projects/extension/manifest.json`. The store refuses a package whose version is not higher than
-   the published one.
-3. `npm run format:check`, `npm run lint`, `npm test`, `npm run build`. Everything must pass.
-4. Commit the version bump (`Release <version>`) and push `main`.
-5. If step 8 below applies, have the owner update the dashboard fields first: the release
-   triggers the store upload and submission.
-6. `npm run deploy:plan`, then `npm run deploy`: creates the GitHub release `v<version>` with
-   `dist/compteur-copilot-<version>.zip`. The release starts the **Chrome Web Store** workflow,
-   which uploads that zip and submits it for review ([chrome-web-store-api.md](chrome-web-store-api.md)).
-7. If the popup changed visibly, regenerate the store screenshot (see "Assets") and commit it.
-8. If permissions, the data read or the data stored changed, update
+The **Release** workflow (`.github/workflows/release.yml`) does the whole release. It runs only
+when started by hand, never on a push or a merge.
+
+1. If the popup changed visibly, regenerate the store screenshot (see "Assets") and merge it first.
+2. If permissions, the data read or the data stored changed, update
    [docs/chrome-web-store.md](../docs/chrome-web-store.md) and
-   [docs/privacy-policy.md](../docs/privacy-policy.md) in the same commit, and tell the owner
-   which dashboard fields to change.
-9. Check the workflow run. If it failed or is not set up yet, hand the owner the manual steps below,
-   with the exact zip path.
+   [docs/privacy-policy.md](../docs/privacy-policy.md) before releasing, and tell the owner which
+   dashboard fields to change.
+3. Start the release on `main`: `npm run release -- <patch|minor|major>` (needs an authenticated
+   `gh`), or **Actions → Release → Run workflow**. The workflow:
+   - bumps `version` in `projects/extension/manifest.json` (the store refuses a version that is not
+     higher than the published one);
+   - runs format check, lint and tests with coverage;
+   - commits `Release v<version>` on `main` as `github-actions[bot]` and publishes the GitHub
+     release `v<version>` with `compteur-copilot-<version>.zip`;
+   - uploads that zip to the Chrome Web Store and submits it for review
+     ([chrome-web-store-api.md](chrome-web-store-api.md)). When the manifest permissions changed since
+     the previous release, it uploads without submitting and shows a warning: the owner updates the
+     Privacy tab, then clicks **Submit for review**.
+4. Check the run (`gh run watch`). If the store part failed or is not set up, hand the owner the
+   manual steps below, with the zip attached to the GitHub release.
+
+Without the workflow, the same steps run locally: `npm run bump -- <level>`, the checks, a
+`Release <version>` commit pushed to `main`, then `npm run deploy:plan` and `npm run deploy`. A
+release published that way also starts the **Chrome Web Store** workflow.
 
 ## Only the owner can do
 
@@ -46,7 +53,7 @@ pages, and the Chrome Web Store API needs OAuth credentials that are the owner's
 workflow, or when it fails, the dashboard part stays manual:
 
 1. Dashboard → the item → **Package** → **Upload new package** → `dist/compteur-copilot-<version>.zip`.
-2. Change the listing or privacy fields if step 8 above asked for it.
+2. Change the listing or privacy fields if step 2 above asked for it.
 3. **Submit for review**. Review takes from a few days to two weeks; the verdict arrives by email.
 
 ## Assets

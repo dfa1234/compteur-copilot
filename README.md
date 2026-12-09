@@ -65,6 +65,7 @@ npm ci
 | `npm run coverage` | Vitest with a coverage report |
 | `npm run build` | Package `dist/compteur-copilot-<version>.zip` |
 | `npm run bump -- <patch\|minor\|major>` | Increment the version in `manifest.json` |
+| `npm run release -- <patch\|minor\|major>` | Start the GitHub **Release** workflow: bump, verify, publish and upload to the Chrome Web Store |
 | `npm run deploy:plan` | Verify the release without publishing |
 | `npm run deploy` | Publish a GitHub release `v<version>` (needs an authenticated `gh`) |
 

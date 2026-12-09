@@ -15,6 +15,7 @@
     "build": "nx run-many -t build",
     "package": "nx run scripts:package --output-style=static",
     "bump": "node projects/scripts/bump.mjs",
+    "release": "node projects/scripts/release.mjs",
     "deploy": "nx run scripts:deploy --output-style=static",
     "deploy:plan": "nx run scripts:deploy-plan --output-style=static"
   },
