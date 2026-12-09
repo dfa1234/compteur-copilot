@@ -18,6 +18,17 @@ async function renderMode() {
     : 'Checks every 15 minutes while the GitHub settings tab is open and signed in.';
 }
 
+const ADO_ORIGINS = {origins: ['https://dev.azure.com/*', 'https://*.visualstudio.com/*']};
+
+async function renderAdo() {
+  const enabled = await chrome.permissions.contains(ADO_ORIGINS);
+  byId('ado-mode').textContent = enabled
+    ? 'Azure DevOps switches between Light and Dark with the system. A high contrast theme is kept.'
+    : 'Make Azure DevOps follow the system light or dark mode.';
+  byId('ado-toggle').textContent = enabled ? 'Turn off' : 'Follow system theme';
+  byId('ado-toggle').className = enabled ? '' : 'primary';
+}
+
 function render(state) {
   byId('reconnect').hidden = !state.signedOut;
   const history = state.history || [];
@@ -78,6 +89,21 @@ byId('enable').onclick = async () => {
   }
   await renderMode();
 };
+byId('ado-toggle').onclick = async () => {
+  try {
+    // The background service worker registers or removes the content script on the change.
+    if (await chrome.permissions.contains(ADO_ORIGINS)) {
+      await chrome.permissions.remove(ADO_ORIGINS);
+    } else if (await chrome.permissions.request(ADO_ORIGINS)) {
+      byId('feedback').textContent = 'Reload open Azure DevOps tabs to apply the system theme.';
+    } else {
+      byId('feedback').textContent = 'Access to Azure DevOps was not granted.';
+    }
+  } catch (error) {
+    byId('feedback').textContent = error.message;
+  }
+  await renderAdo();
+};
 byId('test').onclick = () =>
   command(
     {type: 'test'},
@@ -95,3 +121,4 @@ void load().then((state) => {
   render(state);
 });
 void renderMode();
+void renderAdo();

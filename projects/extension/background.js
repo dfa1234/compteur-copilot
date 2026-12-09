@@ -149,7 +149,24 @@ async function ensureAlarm() {
   if (!(await chrome.alarms.get('poll'))) await chrome.alarms.create('poll', {periodInMinutes: 15});
 }
 
+// Optional Azure DevOps theme sync: its content script runs only while access is granted.
+const ADO_ORIGINS = {origins: ['https://dev.azure.com/*', 'https://*.visualstudio.com/*']};
+const ADO_SCRIPT = 'ado-theme';
+
+async function syncAdoScript() {
+  const enabled = await chrome.permissions.contains(ADO_ORIGINS);
+  const registered = await chrome.scripting.getRegisteredContentScripts({ids: [ADO_SCRIPT]});
+  if (enabled && !registered.length) {
+    await chrome.scripting.registerContentScripts([
+      {id: ADO_SCRIPT, matches: ADO_ORIGINS.origins, js: ['ado-theme.js'], runAt: 'document_idle'},
+    ]);
+  } else if (!enabled && registered.length) {
+    await chrome.scripting.unregisterContentScripts({ids: [ADO_SCRIPT]});
+  }
+}
+
 async function start() {
+  await syncAdoScript().catch(console.error);
   await ensureAlarm();
   await run(poll);
 }
@@ -162,6 +179,9 @@ chrome.runtime.onStartup.addListener(() => {
 });
 chrome.permissions.onAdded.addListener(() => {
   void start();
+});
+chrome.permissions.onRemoved.addListener(() => {
+  void syncAdoScript().catch(console.error);
 });
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === 'poll') void run(poll);

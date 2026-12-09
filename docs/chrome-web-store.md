@@ -15,6 +15,8 @@ Requires a signed-in GitHub account and an English GitHub settings page. This in
 - storage: keep usage history, the threshold and alert status locally.
 - notifications: show threshold alerts and test notifications.
 - offscreen: parse the GitHub settings page when background mode is enabled.
+- scripting: register the Azure DevOps theme content script only while the user has enabled it.
+- Azure DevOps access (dev.azure.com, *.visualstudio.com), optional: read and set the account theme so it follows the system light or dark mode; requested only when the user enables it in the popup.
 - github.com access: read the user's Copilot settings page; broader host access is requested only when the user enables background mode. Content scripts run on the two declared Copilot settings URLs.
 
 ## Before submission

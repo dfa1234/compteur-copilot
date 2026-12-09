@@ -4,8 +4,12 @@
   "version": "1.2.0",
   "description": "Track your GitHub Copilot AI credits and set a personal monthly alert.",
   "icons": {"64": "icon.png"},
-  "permissions": ["alarms", "storage", "notifications", "offscreen"],
-  "optional_host_permissions": ["https://github.com/*"],
+  "permissions": ["alarms", "storage", "notifications", "offscreen", "scripting"],
+  "optional_host_permissions": [
+    "https://github.com/*",
+    "https://dev.azure.com/*",
+    "https://*.visualstudio.com/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
