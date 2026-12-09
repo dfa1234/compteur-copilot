@@ -26,23 +26,27 @@ The privacy policy URL only works while the repository is public.
    the published one.
 3. `npm run format:check`, `npm run lint`, `npm test`, `npm run build`. Everything must pass.
 4. Commit the version bump (`Release <version>`) and push `main`.
-5. `npm run deploy:plan`, then `npm run deploy`: creates the GitHub release `v<version>` with
-   `dist/compteur-copilot-<version>.zip`.
-6. If the popup changed visibly, regenerate the store screenshot (see "Assets") and commit it.
-7. If permissions, the data read or the data stored changed, update
+5. If step 8 below applies, have the owner update the dashboard fields first: the release
+   triggers the store upload and submission.
+6. `npm run deploy:plan`, then `npm run deploy`: creates the GitHub release `v<version>` with
+   `dist/compteur-copilot-<version>.zip`. The release starts the **Chrome Web Store** workflow,
+   which uploads that zip and submits it for review ([chrome-web-store-api.md](chrome-web-store-api.md)).
+7. If the popup changed visibly, regenerate the store screenshot (see "Assets") and commit it.
+8. If permissions, the data read or the data stored changed, update
    [docs/chrome-web-store.md](../docs/chrome-web-store.md) and
    [docs/privacy-policy.md](../docs/privacy-policy.md) in the same commit, and tell the owner
    which dashboard fields to change.
-8. Hand the owner the upload step below, with the exact zip path.
+9. Check the workflow run. If it failed or is not set up yet, hand the owner the manual steps below,
+   with the exact zip path.
 
 ## Only the owner can do
 
 Chrome blocks every extension, Claude in Chrome included, from scripting `chrome.google.com/webstore`
-pages, and the Chrome Web Store API needs OAuth credentials that are the owner's alone. So the
-dashboard part stays manual:
+pages, and the Chrome Web Store API needs OAuth credentials that are the owner's alone. Without the
+workflow, or when it fails, the dashboard part stays manual:
 
 1. Dashboard → the item → **Package** → **Upload new package** → `dist/compteur-copilot-<version>.zip`.
-2. Change the listing or privacy fields if step 7 above asked for it.
+2. Change the listing or privacy fields if step 8 above asked for it.
 3. **Submit for review**. Review takes from a few days to two weeks; the verdict arrives by email.
 
 ## Assets

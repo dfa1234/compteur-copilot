@@ -1,0 +1,62 @@
+name: Chrome Web Store
+
+# Uploads the zip of a published GitHub release to the Chrome Web Store and submits it for review.
+# Setup and limits: references/chrome-web-store-api.md.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to upload, for example v1.3.0
+        required: true
+      publish:
+        description: Submit for review after the upload (off = upload only)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency: chrome-web-store
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    environment: chrome-web-store
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      EXTENSION_ID: eajgkgghmocblpknipfoifpjhdgchjfc
+      PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+      CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+      CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+      REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Check the store credentials
+        run: |
+          for name in PUBLISHER_ID CLIENT_ID CLIENT_SECRET REFRESH_TOKEN; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is not set in the chrome-web-store environment."
+              exit 1
+            fi
+          done
+      # Upload the exact zip attached to the release, not a rebuild.
+      - name: Download the release zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG" --pattern 'compteur-copilot-*.zip' --dir release
+          ls release
+      - name: Upload
+        run: npx chrome-webstore-upload upload --source release/compteur-copilot-*.zip
+      - name: Submit for review
+        if: github.event_name == 'release' || inputs.publish
+        run: npx chrome-webstore-upload publish
