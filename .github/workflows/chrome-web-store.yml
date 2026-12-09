@@ -5,6 +5,15 @@ name: Chrome Web Store
 on:
   release:
     types: [published]
+  # Called by release.yml: a release created with GITHUB_TOKEN does not trigger the event above.
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+      publish:
+        type: boolean
+        default: true
   workflow_dispatch:
     inputs:
       tag:
@@ -18,12 +27,11 @@ on:
 permissions:
   contents: read
 
-concurrency: chrome-web-store
-
 jobs:
   upload:
     runs-on: ubuntu-latest
     environment: chrome-web-store
+    concurrency: chrome-web-store
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
       EXTENSION_ID: eajgkgghmocblpknipfoifpjhdgchjfc

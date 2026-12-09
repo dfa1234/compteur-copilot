@@ -1,0 +1,74 @@
+name: Release
+
+# Run by hand only (Actions → Release → Run workflow, or `npm run release -- <level>`): bumps the
+# manifest version on main, verifies, publishes the GitHub release, then uploads it to the Chrome
+# Web Store. See references/chrome-web-store-release.md.
+on:
+  workflow_dispatch:
+    inputs:
+      level:
+        description: Version increment
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+
+concurrency: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      NX_DAEMON: 'false'
+    outputs:
+      tag: ${{ steps.bump.outputs.tag }}
+      permissions-changed: ${{ steps.permissions.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Bump the version
+        id: bump
+        run: |
+          npm run bump --silent -- '${{ inputs.level }}'
+          version=$(node -p "require('./projects/extension/manifest.json').version")
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run coverage
+      - name: Compare permissions with the previous release
+        id: permissions
+        run: |
+          previous=$(git describe --tags --abbrev=0)
+          changed=$(node projects/scripts/permissions.mjs "$previous")
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          if [ "$changed" = true ]; then
+            echo "::warning::Permissions changed since $previous. The store upload will not be submitted: update the Privacy tab in the dashboard, then submit there."
+          fi
+      - name: Commit the release
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am 'Release ${{ steps.bump.outputs.tag }}'
+          git push origin HEAD:main
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: npm run deploy
+
+  chrome-web-store:
+    needs: release
+    permissions:
+      contents: read
+    uses: ./.github/workflows/chrome-web-store.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+      publish: ${{ needs.release.outputs.permissions-changed != 'true' }}
+    secrets: inherit
