@@ -40,6 +40,14 @@ has been reached. If the browser accepts a test notification but no banner
 appears, check your browser's entry under **Windows Settings → System →
 Notifications**, and check **Do not disturb**.
 
+## Azure DevOps theme (optional)
+
+Azure DevOps keeps its theme as an account setting and ignores the system light or dark mode.
+Click **Follow system theme** in the popup and allow access to Azure DevOps: on each Azure DevOps
+page load, and when the system mode changes, the extension switches the account theme between
+Light and Dark and reloads the page. A high contrast theme is never changed. Click **Turn off** to
+remove the access.
+
 ## Development
 
 Requires Node as pinned in `.nvmrc` and npm.

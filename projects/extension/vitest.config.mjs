@@ -6,7 +6,7 @@ export default defineConfig({
     include: ['*.test.mjs'],
     coverage: {
       provider: 'v8',
-      include: ['reader.js'],
+      include: ['reader.js', 'ado-theme.js'],
       reporter: ['text', 'lcov'],
     },
   },
